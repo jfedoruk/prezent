@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//prezent//PL
+BEGIN:VEVENT
+UID:40fingers-20271024@fedoruk.top
+DTSTAMP:20261216T000000Z
+DTSTART:20271024T170000Z
+DTEND:20271024T193000Z
+SUMMARY:Koncert 40 Fingers
+LOCATION:ICE Kraków\, ul. Marii Konopnickiej 17\, 30-302 Kraków
+DESCRIPTION:Trybuna Główna\, rząd 9\, miejsca 18 i 19. Bilety w prezencie pod choinką!
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a1a17">
+<title>Prezent 🎁</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0a1a17;
+    --pine: #12332b;
+    --gold: #e8c36a;
+    --gold-deep: #c99a3c;
+    --red: #c23b33;
+    --red-deep: #8f2620;
+    --cream: #f7f0e1;
+    --ink: #1c2421;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    color: var(--cream);
+    background: var(--night);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(120% 70% at 50% 0%, #1d4a3e 0%, transparent 60%),
+      linear-gradient(180deg, var(--pine), var(--night) 70%);
+  }
+  h1, h2, .serif { font-family: "Playfair Display", Georgia, serif; }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+
+  /* ---------- scena 1: prezent ---------- */
+  #gift {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 24px; text-align: center; gap: 12px;
+    transition: opacity .7s ease .5s;
+  }
+  #gift h1 { font-size: clamp(2.2rem, 9vw, 3.6rem); margin: 0; line-height: 1.1; }
+  #gift h1 em { color: var(--gold); }
+  #gift p { margin: 0; font-size: 1.1rem; opacity: .85; max-width: 22em; }
+
+  .box-wrap {
+    margin: 56px 0 28px; width: 190px; height: 170px; position: relative;
+    border: 0; background: none; padding: 0; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    animation: wobble 2.6s ease-in-out infinite;
+    filter: drop-shadow(0 24px 30px rgba(0,0,0,.45));
+  }
+  .box-wrap:focus-visible { outline: 3px solid var(--gold); outline-offset: 14px; border-radius: 12px; }
+  .box {
+    position: absolute; left: 10px; right: 10px; bottom: 0; height: 120px;
+    background: linear-gradient(180deg, var(--red), var(--red-deep));
+    border-radius: 6px;
+    transition: transform .6s ease, opacity .6s ease;
+  }
+  .box::before, .lid::before { /* wstążka pionowa */
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 30px; margin-left: -15px;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-deep));
+  }
+  .lid {
+    position: absolute; left: 0; right: 0; top: 22px; height: 38px;
+    background: linear-gradient(180deg, #d8483f, var(--red));
+    border-radius: 6px; box-shadow: 0 4px 0 rgba(0,0,0,.18);
+    transition: transform .8s cubic-bezier(.2,.9,.3,1.2), opacity .8s ease;
+  }
+  .bow { position: absolute; top: 0; left: 50%; width: 0; height: 0; transition: transform .8s cubic-bezier(.2,.9,.3,1.2), opacity .8s ease; }
+  .bow::before, .bow::after {
+    content: ""; position: absolute; top: -4px; width: 46px; height: 30px;
+    border: 9px solid var(--gold); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  }
+  .bow::before { right: 0; transform: rotate(-28deg); transform-origin: right bottom; }
+  .bow::after  { left: 0;  transform: rotate(28deg);  transform-origin: left bottom; }
+  .glow {
+    position: absolute; left: 50%; top: 40px; width: 10px; height: 10px; margin-left: -5px;
+    border-radius: 50%; background: #fff3c4; opacity: 0;
+    box-shadow: 0 0 60px 40px rgba(255,226,140,.9), 0 0 160px 110px rgba(255,210,100,.5);
+    transition: opacity .5s ease, transform 1s ease;
+  }
+  @keyframes wobble {
+    0%, 60%, 100% { transform: rotate(0) scale(1); }
+    66% { transform: rotate(-4deg) scale(1.03); }
+    74% { transform: rotate(4deg) scale(1.03); }
+    82% { transform: rotate(-2deg); }
+    90% { transform: rotate(2deg); }
+  }
+  .hint { font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .4; } }
+
+  body.opening .box-wrap { animation: none; }
+  body.opening .lid { transform: translateY(-190px) rotate(-22deg); opacity: 0; }
+  body.opening .bow { transform: translateY(-230px) rotate(30deg); opacity: 0; }
+  body.opening .glow { opacity: 1; transform: scale(6); }
+  body.opening .box { transform: scale(1.08); }
+  body.opening #gift { opacity: 0; }
+  body.opened #gift { display: none; }
+
+  /* ---------- scena 2: niespodzianka ---------- */
+  #reveal { display: none; padding: 56px 20px 72px; max-width: 560px; margin: 0 auto; text-align: center; }
+  body.opened #reveal { display: block; }
+  #reveal > * { opacity: 0; transform: translateY(22px); animation: rise .8s ease forwards; }
+  #reveal > *:nth-child(1) { animation-delay: .1s; }
+  #reveal > *:nth-child(2) { animation-delay: .35s; }
+  #reveal > *:nth-child(3) { animation-delay: .6s; }
+  #reveal > *:nth-child(4) { animation-delay: .9s; }
+  #reveal > *:nth-child(5) { animation-delay: 1.2s; }
+  #reveal > *:nth-child(6) { animation-delay: 1.5s; }
+  #reveal > *:nth-child(7) { animation-delay: 1.8s; }
+  #reveal > *:nth-child(8) { animation-delay: 2.1s; }
+  #reveal > *:nth-child(9) { animation-delay: 2.4s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  .kicker { font-size: .9rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 0 0 10px; }
+  .headline { font-size: clamp(2rem, 8.5vw, 3.2rem); margin: 0 0 6px; line-height: 1.12; }
+  .band {
+    font-family: "Playfair Display", Georgia, serif; font-weight: 800;
+    font-size: clamp(3.2rem, 17vw, 6.4rem); line-height: 1; margin: 18px 0 8px;
+    background: linear-gradient(180deg, #fff1c2, var(--gold) 55%, var(--gold-deep));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    letter-spacing: -.01em;
+  }
+  .tag { font-style: italic; font-size: 1.15rem; opacity: .9; margin: 0 0 34px; }
+
+  /* bilet */
+  .ticket {
+    position: relative; background: var(--cream); color: var(--ink);
+    border-radius: 18px; text-align: left; margin: 0 0 14px;
+    box-shadow: 0 24px 50px rgba(0,0,0,.45);
+  }
+  .ticket-top { padding: 24px 24px 20px; }
+  .ticket-top .when { font-family: "Playfair Display", Georgia, serif; font-size: 1.65rem; font-weight: 800; line-height: 1.2; margin: 0 0 4px; }
+  .ticket-top .where { margin: 0; font-size: 1rem; opacity: .75; }
+  .perf { position: relative; border-top: 2px dashed #cdbf9f; margin: 0 16px; }
+  .perf::before, .perf::after {
+    content: ""; position: absolute; top: -13px; width: 26px; height: 26px; border-radius: 50%; background: #0e241f;
+  }
+  .perf::before { left: -29px; } .perf::after { right: -29px; }
+  .seats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 20px 24px 24px; }
+  .seats div span { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin-bottom: 4px; }
+  .seats div b { font-family: "Playfair Display", Georgia, serif; font-size: 1.35rem; }
+  .seats .wide { grid-column: 1 / -1; }
+
+  .note { margin: 0 0 30px; font-size: .98rem; opacity: .8; }
+
+  /* odliczanie */
+  .count-title { font-size: .9rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 0 0 12px; }
+  .count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 34px; }
+  .count div { background: rgba(255,255,255,.07); border: 1px solid rgba(232,195,106,.28); border-radius: 14px; padding: 14px 4px 10px; }
+  .count b { display: block; font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.6rem, 7.5vw, 2.3rem); font-variant-numeric: tabular-nums; }
+  .count span { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+
+  /* struny */
+  .strings-card { background: rgba(0,0,0,.25); border: 1px solid rgba(232,195,106,.28); border-radius: 18px; padding: 18px 0 0; margin: 0 0 30px; overflow: hidden; }
+  .strings-card p { margin: 0 18px 10px; font-size: 1rem; opacity: .9; }
+  #strings { display: block; width: 100%; height: 190px; touch-action: pan-y; cursor: pointer; }
+
+  /* przyciski */
+  .actions { display: grid; gap: 12px; margin: 0 0 40px; }
+  .btn {
+    display: block; padding: 17px 20px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 1.08rem;
+    color: var(--cream); border: 1px solid rgba(232,195,106,.5); background: rgba(255,255,255,.06);
+  }
+  .btn.primary { background: linear-gradient(180deg, var(--gold), var(--gold-deep)); color: #2a1e05; border-color: transparent; box-shadow: 0 10px 24px rgba(201,154,60,.35); }
+  .btn:active { transform: scale(.98); }
+
+  .wish { font-family: "Playfair Display", Georgia, serif; font-size: 1.5rem; line-height: 1.45; margin: 0; }
+  .wish small { display: block; font-family: "Inter", sans-serif; font-size: 1rem; opacity: .8; margin-top: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .box-wrap, .hint { animation: none; }
+    #reveal > * { animation-duration: .01s; animation-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main id="gift">
+  <h1>Mamo, Tato… <br><em>Wesołych Świąt!</em></h1>
+  <p>Pod choinką czeka na Was coś jeszcze.</p>
+  <button class="box-wrap" id="open" aria-label="Otwórz prezent">
+    <span class="glow"></span>
+    <span class="box"></span>
+    <span class="lid"></span>
+    <span class="bow"></span>
+  </button>
+  <div class="hint">Dotknijcie prezentu</div>
+</main>
+
+<section id="reveal" aria-live="polite">
+  <p class="kicker">Niespodzianka!</p>
+  <h2 class="headline">Jedziecie na koncert</h2>
+  <div>
+    <div class="band">40 Fingers</div>
+    <p class="tag serif">cztery gitary, czterdzieści palców, jeden wieczór tylko dla Was</p>
+  </div>
+
+  <div class="ticket">
+    <div class="ticket-top">
+      <p class="when"><span id="weekday">Niedziela</span>, 24 października 2027<br>godz. 19:00</p>
+      <p class="where">ICE Kraków · ul. Marii Konopnickiej 17</p>
+    </div>
+    <div class="perf"></div>
+    <div class="seats">
+      <div class="wide"><span>Sektor</span><b>Trybuna Główna · Golden</b></div>
+      <div><span>Rząd</span><b>9</b></div>
+      <div><span>Miejsca</span><b>18 i 19</b></div>
+      <div><span>Bilety</span><b>2</b></div>
+    </div>
+  </div>
+
+  <p class="note">Bilety są już kupione. Dostaniecie je od nas osobno.</p>
+
+  <div>
+    <p class="count-title">Do koncertu zostało</p>
+    <div class="count">
+      <div><b id="cd">–</b><span>dni</span></div>
+      <div><b id="ch">–</b><span>godz</span></div>
+      <div><b id="cm">–</b><span>min</span></div>
+      <div><b id="cs">–</b><span>sek</span></div>
+    </div>
+  </div>
+
+  <div class="strings-card">
+    <p>A na razie możecie poćwiczyć sami. Przeciągnijcie palcem po strunach 🎸</p>
+    <canvas id="strings"></canvas>
+  </div>
+
+  <div class="actions">
+    <a class="btn primary" href="koncert.ics">Dodaj do kalendarza</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=ICE+Krak%C3%B3w+Congress+Centre" target="_blank" rel="noopener">Jak dojechać</a>
+  </div>
+
+  <p class="wish">Bawcie się cudownie.<br>Kochamy Was!<small>— Kuba</small></p>
+</section>
+
+<script>
+(() => {
+  const CONCERT = new Date('2027-10-24T19:00:00+02:00');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- śnieg + konfetti ---------- */
+  const fx = document.getElementById('fx'), fc = fx.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  function sizeFx() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    fx.width = W * dpr; fx.height = H * dpr;
+    fc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeFx(); addEventListener('resize', sizeFx);
+
+  const flakes = Array.from({ length: reduce ? 0 : 70 }, () => ({
+    x: Math.random() * 2000, y: Math.random() * 2000,
+    r: 1 + Math.random() * 2.6, v: .3 + Math.random() * .9, p: Math.random() * 6.28
+  }));
+  let confetti = [];
+  const COLORS = ['#e8c36a', '#c23b33', '#f7f0e1', '#3f9d7a', '#ffe9a8'];
+  function burst() {
+    const n = reduce ? 30 : 170;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 11;
+      confetti.push({
+        x: W / 2, y: H * .48, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6,
+        w: 6 + Math.random() * 7, h: 3 + Math.random() * 5,
+        rot: Math.random() * 6.28, vr: (Math.random() - .5) * .4,
+        c: COLORS[i % COLORS.length], life: 1
+      });
+    }
+  }
+
+  /* ---------- gitara (Karplus-Strong) ---------- */
+  let actx = null;
+  const FREQS = [82.41, 110, 146.83, 196, 246.94, 329.63]; // E A D G H e
+  const bufs = {};
+  function audio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function buffer(freq) {
+    if (bufs[freq]) return bufs[freq];
+    const sr = actx.sampleRate, N = Math.round(sr / freq), len = Math.floor(sr * 3);
+    const b = actx.createBuffer(1, len, sr), d = b.getChannelData(0);
+    const ring = new Float32Array(N);
+    for (let i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < len; i++) {
+      const k = i % N;
+      d[i] = ring[k];
+      ring[k] = .996 * .5 * (ring[k] + ring[(k + 1) % N]);
+    }
+    return (bufs[freq] = b);
+  }
+  function pluck(i, delay = 0, vol = .5) {
+    amp[i] = 9;
+    if (!audio()) return;
+    const src = actx.createBufferSource(), g = actx.createGain();
+    src.buffer = buffer(FREQS[i]); g.gain.value = vol;
+    src.connect(g).connect(actx.destination);
+    src.start(actx.currentTime + delay);
+  }
+
+  const sc = document.getElementById('strings'), sx = sc.getContext('2d');
+  const amp = [0, 0, 0, 0, 0, 0];
+  let sw = 0, sh = 0, lastX = null;
+  function sizeStrings() {
+    const r = sc.getBoundingClientRect();
+    if (!r.width) return;
+    sw = r.width; sh = r.height;
+    sc.width = sw * dpr; sc.height = sh * dpr;
+    sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener('resize', sizeStrings);
+  const posX = i => sw * (i + .5) / 6;
+  const localX = e => e.clientX - sc.getBoundingClientRect().left;
+  sc.addEventListener('pointerdown', e => {
+    const x = localX(e); lastX = x;
+    let best = 0;
+    for (let i = 1; i < 6; i++) if (Math.abs(posX(i) - x) < Math.abs(posX(best) - x)) best = i;
+    pluck(best);
+  });
+  sc.addEventListener('pointermove', e => {
+    if (lastX === null) return;
+    const x = localX(e);
+    for (let i = 0; i < 6; i++) if ((lastX - posX(i)) * (x - posX(i)) < 0) pluck(i);
+    lastX = x;
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => sc.addEventListener(t, () => lastX = null));
+
+  /* ---------- pętla animacji ---------- */
+  let t = 0;
+  function frame() {
+    t++;
+    fc.clearRect(0, 0, W, H);
+    fc.fillStyle = 'rgba(255,255,255,.8)';
+    for (const f of flakes) {
+      f.y += f.v; f.x += Math.sin(t / 60 + f.p) * .35;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+      fc.globalAlpha = .35 + f.r / 5;
+      fc.beginPath(); fc.arc(((f.x % W) + W) % W, f.y % (H + 10), f.r, 0, 6.28); fc.fill();
+    }
+    fc.globalAlpha = 1;
+    confetti = confetti.filter(c => c.life > 0 && c.y < H + 40);
+    for (const c of confetti) {
+      c.vy += .28; c.vx *= .985; c.x += c.vx; c.y += c.vy; c.rot += c.vr; c.life -= .004;
+      fc.save(); fc.translate(c.x, c.y); fc.rotate(c.rot);
+      fc.globalAlpha = Math.min(1, c.life * 2); fc.fillStyle = c.c;
+      fc.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); fc.restore();
+    }
+    fc.globalAlpha = 1;
+
+    if (sw) {
+      sx.clearRect(0, 0, sw, sh);
+      for (let i = 0; i < 6; i++) {
+        const x0 = posX(i);
+        sx.beginPath();
+        for (let y = 0; y <= sh; y += 6) {
+          const x = x0 + amp[i] * Math.sin(Math.PI * y / sh) * Math.sin(t * (1.1 + i * .12));
+          y ? sx.lineTo(x, y) : sx.moveTo(x, y);
+        }
+        sx.lineWidth = 3.6 - i * .5;
+        sx.strokeStyle = i < 3 ? '#c99a3c' : '#e9e4d6';
+        sx.shadowColor = 'rgba(232,195,106,.7)'; sx.shadowBlur = amp[i] * 1.5;
+        sx.stroke();
+        amp[i] *= .955; if (amp[i] < .05) amp[i] = 0;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- odliczanie ---------- */
+  const $ = id => document.getElementById(id);
+  $('weekday').textContent = (w => w[0].toUpperCase() + w.slice(1))(
+    CONCERT.toLocaleDateString('pl-PL', { weekday: 'long', timeZone: 'Europe/Warsaw' }));
+  function tick() {
+    let s = Math.max(0, Math.floor((CONCERT - Date.now()) / 1000));
+    if (s === 0) { document.querySelector('.count-title').textContent = 'To już dziś. Miłego koncertu!'; }
+    $('cd').textContent = Math.floor(s / 86400); s %= 86400;
+    $('ch').textContent = String(Math.floor(s / 3600)).padStart(2, '0'); s %= 3600;
+    $('cm').textContent = String(Math.floor(s / 60)).padStart(2, '0');
+    $('cs').textContent = String(s % 60).padStart(2, '0');
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ---------- otwieranie ---------- */
+  let done = false;
+  function open() {
+    if (done) return; done = true;
+    document.body.classList.add('opening');
+    audio();
+    burst();
+    setTimeout(() => {
+      document.body.classList.add('opened');
+      scrollTo(0, 0);
+      sizeStrings();
+      // akord E-dur na powitanie
+      [0, 1, 2, 3, 4, 5].forEach((i, k) => pluck(i, .25 + k * .09, .35));
+      setTimeout(burst, 500);
+    }, 1200);
+  }
+  $('open').addEventListener('click', open);
+  if (location.hash === '#otwarte') { done = true; document.body.classList.add('opened'); sizeStrings(); }
+})();
+</script>
+</body>
+</html>
