@@ -415,6 +415,11 @@
     if (mWanted === null) setMusic(true);
   };
   addEventListener('touchend', firstTouch); addEventListener('click', firstTouch);
+  // próba startu od razu: zadziała tylko tam, gdzie przeglądarka pozwala na dźwięk bez dotknięcia
+  addEventListener('load', () => {
+    try { audio(); } catch (e) { return; }
+    setTimeout(() => { if (actx && actx.state === 'running' && mWanted === null) setMusic(true); }, 400);
+  });
   document.addEventListener('visibilitychange', () => {
     if (!actx) return;
     if (document.hidden) actx.suspend(); else if (mOn) actx.resume();
