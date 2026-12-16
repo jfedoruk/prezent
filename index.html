@@ -36,6 +36,14 @@
       linear-gradient(180deg, var(--pine), var(--night) 70%);
   }
   h1, h2, .serif { font-family: "Playfair Display", Georgia, serif; }
+  .snd {
+    position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 10;
+    font: 500 .92rem "Inter", system-ui, sans-serif; color: var(--cream);
+    background: rgba(10,26,23,.7); border: 1px solid rgba(232,195,106,.55); border-radius: 999px;
+    padding: 10px 16px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .snd:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
   /* ---------- scena 1: prezent ---------- */
@@ -183,6 +191,7 @@
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
+<button class="snd" id="snd" aria-pressed="false">🎵 Włącz muzykę</button>
 
 <main id="gift">
   <h1>Mamo, Tato… <br><em>Wesołych Świąt!</em></h1>
@@ -339,6 +348,78 @@
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => sc.addEventListener(t, () => lastX = null));
 
+  /* ---------- kolęda w tle: „Cicha noc” jak z pozytywki ---------- */
+  const U = .42; // długość ósemki w sekundach
+  const MELODY = [ // [nuta MIDI, ile ósemek]
+    [67,3],[69,1],[67,2],[64,6], [67,3],[69,1],[67,2],[64,6],
+    [74,4],[74,2],[71,6], [72,4],[72,2],[67,6],
+    [69,4],[69,2],[72,3],[71,1],[69,2], [67,3],[69,1],[67,2],[64,6],
+    [69,4],[69,2],[72,3],[71,1],[69,2], [67,3],[69,1],[67,2],[64,6],
+    [74,4],[74,2],[77,3],[74,1],[71,2], [72,6],[76,6],
+    [72,2],[67,2],[64,2],[67,3],[65,1],[62,2], [60,6],[null,6]
+  ];
+  const BASS = [48,48,48,48,55,55,48,48,53,53,48,48,53,53,48,48,55,55,48,48,48,55,48,48]; // po jednym na takt
+  const EV = [];
+  { let t = 0; for (const [m, d] of MELODY) { if (m !== null) EV.push({ t, m: m + 12, d, v: .5 }); t += d; } }
+  BASS.forEach((m, i) => { EV.push({ t: i * 6, m, d: 6, v: .28 }, { t: i * 6 + 2, m: m + 7, d: 4, v: .16 }, { t: i * 6 + 4, m: m + 12, d: 2, v: .16 }); });
+  EV.sort((a, b) => a.t - b.t);
+  const LOOP = BASS.length * 6 * U;
+  const VOL = .3;
+  let mGain = null, mOn = false, mTimer = 0, mStart = 0, mPtr = 0, mWanted = null;
+  function bell(midi, when, dur, vol) {
+    const f = 440 * Math.pow(2, (midi - 69) / 12), end = when + Math.max(1.4, dur * U * 1.6);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(vol, when + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, end);
+    g.connect(mGain);
+    [[1, 1], [2, .35], [4, .08]].forEach(([mult, a]) => {
+      const o = actx.createOscillator(), og = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f * mult; og.gain.value = a;
+      o.connect(og).connect(g); o.start(when); o.stop(end + .05);
+    });
+  }
+  function sched() {
+    while (mOn) {
+      const e = EV[mPtr], when = mStart + e.t * U;
+      if (when > actx.currentTime + .6) break;
+      bell(e.m, when, e.d, e.v);
+      if (++mPtr >= EV.length) { mPtr = 0; mStart += LOOP; }
+    }
+  }
+  const sndBtn = document.getElementById('snd');
+  function setMusic(on) {
+    if (on && !audio()) return;
+    mWanted = on;
+    if (on === mOn) return;
+    mOn = on;
+    sndBtn.textContent = on ? '🔊 Muzyka' : '🔇 Muzyka';
+    sndBtn.setAttribute('aria-pressed', on);
+    if (on) {
+      if (!mGain) { mGain = actx.createGain(); mGain.connect(actx.destination); }
+      mGain.gain.cancelScheduledValues(actx.currentTime);
+      mGain.gain.setValueAtTime(document.body.classList.contains('opening') ? VOL * .45 : VOL, actx.currentTime);
+      mStart = actx.currentTime + .15; mPtr = 0;
+      sched(); mTimer = setInterval(sched, 200);
+    } else {
+      clearInterval(mTimer);
+      mGain.gain.cancelScheduledValues(actx.currentTime);
+      mGain.gain.setTargetAtTime(0, actx.currentTime, .08);
+    }
+  }
+  sndBtn.addEventListener('click', e => { e.stopPropagation(); setMusic(!mOn); });
+  // przeglądarki nie pozwalają grać bez dotknięcia: muzyka rusza przy pierwszym dotknięciu strony
+  const firstTouch = e => {
+    if (e.target.closest && e.target.closest('#snd')) return;
+    removeEventListener('touchend', firstTouch); removeEventListener('click', firstTouch);
+    if (mWanted === null) setMusic(true);
+  };
+  addEventListener('touchend', firstTouch); addEventListener('click', firstTouch);
+  document.addEventListener('visibilitychange', () => {
+    if (!actx) return;
+    if (document.hidden) actx.suspend(); else if (mOn) actx.resume();
+  });
+
   /* ---------- pętla animacji ---------- */
   let t = 0;
   function frame() {
@@ -401,6 +482,8 @@
     if (done) return; done = true;
     document.body.classList.add('opening');
     audio();
+    if (mWanted === null) setMusic(true);
+    if (mGain) mGain.gain.setTargetAtTime(VOL * .45, actx.currentTime, .4); // ciszej, żeby było słychać gitarę
     burst();
     setTimeout(() => {
       document.body.classList.add('opened');
