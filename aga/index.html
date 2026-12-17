@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#170f1c">
+<title>Prezent 🎁</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #170f1c;
+    --plum: #33203a;
+    --glow: #5a3557;
+    --gold: #e8c36a;
+    --gold-deep: #c99a3c;
+    --clay: #cf7a63;
+    --clay-deep: #9c4f3f;
+    --cream: #f8efe4;
+    --ink: #2a1f2b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    color: var(--cream);
+    background: var(--night);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(120% 70% at 50% 0%, var(--glow) 0%, transparent 60%),
+      linear-gradient(180deg, var(--plum), var(--night) 70%);
+  }
+  h1, h2, .serif { font-family: "Playfair Display", Georgia, serif; }
+  .snd {
+    position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 10;
+    font: 500 .92rem "Inter", system-ui, sans-serif; color: var(--cream);
+    background: rgba(23,15,28,.7); border: 1px solid rgba(232,195,106,.55); border-radius: 999px;
+    padding: 10px 16px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .snd:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  /* ---------- ekran startowy ---------- */
+  #start {
+    position: fixed; inset: 0; z-index: 4; width: 100%; border: 0; margin: 0; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 32px 28px; text-align: center; color: var(--cream); font: inherit;
+    background:
+      radial-gradient(120% 70% at 50% 0%, var(--glow) 0%, transparent 60%),
+      linear-gradient(180deg, var(--plum), var(--night) 70%);
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity .8s ease, visibility 0s linear .8s;
+  }
+  #start .star { font-size: 3.4rem; line-height: 1; color: var(--gold); text-shadow: 0 0 30px rgba(232,195,106,.8); animation: twinkle 2.2s ease-in-out infinite; }
+  #start .lead { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: clamp(1.7rem, 7.4vw, 2.6rem); line-height: 1.2; max-width: 13em; }
+  #start .tip { font-size: .95rem; opacity: .7; }
+  #start:focus-visible .hint { outline: 3px solid var(--gold); outline-offset: 8px; border-radius: 6px; }
+  @keyframes twinkle { 50% { transform: scale(1.18) rotate(12deg); opacity: .75; } }
+  body.started #start { opacity: 0; visibility: hidden; pointer-events: none; }
+  body:not(.started) .snd { display: none; }
+  body:not(.started) #gift { visibility: hidden; }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+
+  /* ---------- scena 1: prezent ---------- */
+  #gift {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 24px; text-align: center; gap: 12px;
+    transition: opacity .7s ease .5s;
+  }
+  #gift h1 { font-size: clamp(2.2rem, 9vw, 3.6rem); margin: 0; line-height: 1.1; }
+  #gift h1 em { color: var(--gold); }
+  #gift p { margin: 0; font-size: 1.1rem; opacity: .85; max-width: 22em; }
+
+  .box-wrap {
+    margin: 56px 0 28px; width: 190px; height: 170px; position: relative;
+    border: 0; background: none; padding: 0; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    animation: wobble 2.6s ease-in-out infinite;
+    filter: drop-shadow(0 24px 30px rgba(0,0,0,.45));
+  }
+  .box-wrap:focus-visible { outline: 3px solid var(--gold); outline-offset: 14px; border-radius: 12px; }
+  .box {
+    position: absolute; left: 10px; right: 10px; bottom: 0; height: 120px;
+    background: linear-gradient(180deg, var(--clay), var(--clay-deep));
+    border-radius: 6px;
+    transition: transform .6s ease, opacity .6s ease;
+  }
+  .box::before, .lid::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 30px; margin-left: -15px;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-deep));
+  }
+  .lid {
+    position: absolute; left: 0; right: 0; top: 22px; height: 38px;
+    background: linear-gradient(180deg, #e08f78, var(--clay));
+    border-radius: 6px; box-shadow: 0 4px 0 rgba(0,0,0,.18);
+    transition: transform .8s cubic-bezier(.2,.9,.3,1.2), opacity .8s ease;
+  }
+  .bow { position: absolute; top: 0; left: 50%; width: 0; height: 0; transition: transform .8s cubic-bezier(.2,.9,.3,1.2), opacity .8s ease; }
+  .bow::before, .bow::after {
+    content: ""; position: absolute; top: -4px; width: 46px; height: 30px;
+    border: 9px solid var(--gold); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  }
+  .bow::before { right: 0; transform: rotate(-28deg); transform-origin: right bottom; }
+  .bow::after  { left: 0;  transform: rotate(28deg);  transform-origin: left bottom; }
+  .glow {
+    position: absolute; left: 50%; top: 40px; width: 10px; height: 10px; margin-left: -5px;
+    border-radius: 50%; background: #fff3c4; opacity: 0;
+    box-shadow: 0 0 60px 40px rgba(255,226,140,.9), 0 0 160px 110px rgba(255,210,100,.5);
+    transition: opacity .5s ease, transform 1s ease;
+  }
+  @keyframes wobble {
+    0%, 60%, 100% { transform: rotate(0) scale(1); }
+    66% { transform: rotate(-4deg) scale(1.03); }
+    74% { transform: rotate(4deg) scale(1.03); }
+    82% { transform: rotate(-2deg); }
+    90% { transform: rotate(2deg); }
+  }
+  .hint { font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .4; } }
+
+  body.opening .box-wrap { animation: none; }
+  body.opening .lid { transform: translateY(-190px) rotate(-22deg); opacity: 0; }
+  body.opening .bow { transform: translateY(-230px) rotate(30deg); opacity: 0; }
+  body.opening .glow { opacity: 1; transform: scale(6); }
+  body.opening .box { transform: scale(1.08); }
+  body.opening #gift { opacity: 0; }
+  body.opened #gift { display: none; }
+
+  /* ---------- scena 2: niespodzianka ---------- */
+  #reveal { display: none; padding: 56px 20px 72px; max-width: 560px; margin: 0 auto; text-align: center; }
+  body.opened #reveal { display: block; }
+  #reveal > * { opacity: 0; transform: translateY(22px); animation: rise .8s ease forwards; }
+  #reveal > *:nth-child(1) { animation-delay: .1s; }
+  #reveal > *:nth-child(2) { animation-delay: .35s; }
+  #reveal > *:nth-child(3) { animation-delay: .6s; }
+  #reveal > *:nth-child(4) { animation-delay: .9s; }
+  #reveal > *:nth-child(5) { animation-delay: 1.2s; }
+  #reveal > *:nth-child(6) { animation-delay: 1.5s; }
+  #reveal > *:nth-child(7) { animation-delay: 1.8s; }
+  #reveal > *:nth-child(8) { animation-delay: 2.1s; }
+  #reveal > *:nth-child(9) { animation-delay: 2.4s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  .kicker { font-size: .9rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 0 0 10px; }
+  .headline { font-size: clamp(2rem, 8.5vw, 3.2rem); margin: 0 0 6px; line-height: 1.12; }
+  .band {
+    font-family: "Playfair Display", Georgia, serif; font-weight: 800;
+    font-size: clamp(3.6rem, 21vw, 7rem); line-height: 1.05; margin: 18px 0 2px;
+    background: linear-gradient(180deg, #fff1c2, var(--gold) 55%, var(--gold-deep));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    letter-spacing: -.01em;
+  }
+  .band-sub { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: clamp(1.5rem, 7vw, 2.2rem); margin: 0 0 12px; }
+  .tag { font-style: italic; font-size: 1.15rem; opacity: .9; margin: 0 0 34px; }
+
+  /* voucher */
+  .ticket {
+    position: relative; background: var(--cream); color: var(--ink);
+    border-radius: 18px; text-align: left; margin: 0 0 14px;
+    box-shadow: 0 24px 50px rgba(0,0,0,.45);
+  }
+  .ticket-top { padding: 24px 24px 20px; }
+  .ticket-top .for { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; opacity: .6; margin: 0 0 6px; }
+  .ticket-top .when { font-family: "Playfair Display", Georgia, serif; font-size: 1.65rem; font-weight: 800; line-height: 1.2; margin: 0 0 6px; }
+  .ticket-top .where { margin: 0; font-size: 1rem; opacity: .75; }
+  .perf { position: relative; border-top: 2px dashed #d6c3b4; margin: 0 16px; }
+  .perf::before, .perf::after {
+    content: ""; position: absolute; top: -13px; width: 26px; height: 26px; border-radius: 50%; background: #21152a;
+  }
+  .perf::before { left: -29px; } .perf::after { right: -29px; }
+  .seats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 8px; padding: 20px 24px 24px; }
+  .seats div span { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin-bottom: 4px; }
+  .seats div b { font-family: "Playfair Display", Georgia, serif; font-size: 1.25rem; line-height: 1.25; }
+  .seats .wide { grid-column: 1 / -1; }
+
+  .note { margin: 0 0 30px; font-size: .98rem; opacity: .8; }
+
+  /* rozmasuj napięcie */
+  .knots-card { background: rgba(0,0,0,.25); border: 1px solid rgba(232,195,106,.28); border-radius: 18px; padding: 18px 0 0; margin: 0 0 30px; overflow: hidden; }
+  .knots-card p { margin: 0 18px 6px; font-size: 1rem; opacity: .9; }
+  .knots-card .meter { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); opacity: 1; margin-bottom: 0; font-variant-numeric: tabular-nums; }
+  #knots { display: block; width: 100%; height: 220px; touch-action: none; cursor: grab; }
+
+  /* jak to działa */
+  .steps { text-align: left; margin: 0 0 30px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+  .steps li {
+    counter-increment: s; position: relative; padding: 14px 16px 14px 58px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(232,195,106,.28); border-radius: 14px;
+    font-size: 1rem; line-height: 1.45;
+  }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 16px; top: 13px; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--gold); color: #2a1e05; font-weight: 700; font-size: .95rem; display: grid; place-items: center;
+  }
+  .steps b { color: var(--gold); font-weight: 700; }
+  .steps a { color: var(--cream); }
+  .steps-title { font-size: .9rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 0 0 12px; }
+
+  /* przyciski */
+  .actions { display: grid; gap: 12px; margin: 0 0 40px; }
+  .btn {
+    display: block; padding: 17px 20px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 1.08rem;
+    color: var(--cream); border: 1px solid rgba(232,195,106,.5); background: rgba(255,255,255,.06);
+  }
+  .btn.primary { background: linear-gradient(180deg, var(--gold), var(--gold-deep)); color: #2a1e05; border-color: transparent; box-shadow: 0 10px 24px rgba(201,154,60,.35); }
+  .btn:active { transform: scale(.98); }
+
+  .wish { font-family: "Playfair Display", Georgia, serif; font-size: 1.5rem; line-height: 1.45; margin: 0; }
+  .wish small { display: block; font-family: "Inter", sans-serif; font-size: 1rem; opacity: .8; margin-top: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .box-wrap, .hint, #start .star { animation: none; }
+    #reveal > * { animation-duration: .01s; animation-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<button class="snd" id="snd" aria-pressed="false">🎵 Włącz muzykę</button>
+
+<button id="start" aria-label="Dotknij, aby zacząć">
+  <span class="star" aria-hidden="true">✦</span>
+  <span class="lead">Agnieszko, ktoś ma dla Ciebie świąteczną niespodziankę…</span>
+  <span class="hint">Dotknij, aby zacząć</span>
+  <span class="tip">🔊 Najlepiej z włączonym dźwiękiem</span>
+</button>
+
+<main id="gift">
+  <h1>Agnieszko… <br><em>Wesołych Świąt!</em></h1>
+  <p>Pod choinką czeka na Ciebie coś jeszcze.</p>
+  <button class="box-wrap" id="open" aria-label="Otwórz prezent">
+    <span class="glow"></span>
+    <span class="box"></span>
+    <span class="lid"></span>
+    <span class="bow"></span>
+  </button>
+  <div class="hint">Dotknij prezentu</div>
+</main>
+
+<section id="reveal" aria-live="polite">
+  <p class="kicker">Niespodzianka!</p>
+  <h2 class="headline">Czas tylko dla Ciebie</h2>
+  <div>
+    <div class="band">Masaż</div>
+    <p class="band-sub">tkanek głębokich</p>
+    <p class="tag serif">powoli, bez pośpiechu, aż plecy wreszcie odpuszczą</p>
+  </div>
+
+  <div class="ticket">
+    <div class="ticket-top">
+      <p class="for">Prezent dla Agnieszki</p>
+      <p class="when">Masaż tkanek głębokich</p>
+      <p class="where">Pracownia Zdrowia Mandala · Gdańsk</p>
+    </div>
+    <div class="perf"></div>
+    <div class="seats">
+      <div class="wide"><span>Gdzie</span><b>ul. Płk. Wilka-Krzyżanowskiego 17/2</b></div>
+      <div><span>Kiedy</span><b>Termin wybierasz sama</b></div>
+      <div><span>Co zabrać</span><b>Tylko siebie</b></div>
+    </div>
+  </div>
+
+  <p class="note">Kartę podarunkową do gabinetu dostaniesz od nas osobno.</p>
+
+  <div class="knots-card">
+    <p id="knots-text">A na rozgrzewkę: te mięśnie są strasznie spięte. Rozmasuj je palcem 👆</p>
+    <p class="meter" id="meter">Napięcie: 100%</p>
+    <canvas id="knots" aria-label="Spięte linie do rozmasowania palcem"></canvas>
+  </div>
+
+  <div>
+    <p class="steps-title">Jak to działa</p>
+    <ol class="steps">
+      <li><b>Wybierz termin.</b> Online przez Booksy (tam masaż nazywa się „masaż przeciwbólowy”) albo telefonicznie: <a href="tel:+48604590528">604 590 528</a>.</li>
+      <li><b>Weź kartę podarunkową.</b> Wystarczy ją pokazać w gabinecie.</li>
+      <li><b>Połóż się i o niczym nie myśl.</b> Resztą zajmie się masażystka.</li>
+    </ol>
+  </div>
+
+  <div class="actions">
+    <a class="btn primary" href="https://booksy.com/pl-pl/120855_pracownia-zdrowia-mandala_masaz_20383_gdansk" target="_blank" rel="noopener">Umów wizytę</a>
+    <a class="btn" href="https://pracownia-zdrowia.com.pl/masaz-tkanek-glebokich/" target="_blank" rel="noopener">Zobacz, co Cię czeka</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Pracownia+Zdrowia+Mandala+Wilka-Krzy%C5%BCanowskiego+17+Gda%C5%84sk" target="_blank" rel="noopener">Jak dojechać</a>
+  </div>
+
+  <p class="wish">Odpocznij porządnie.<br>Kochamy Cię!<small>— Kuba, Kasia, Tomek i Misia</small></p>
+</section>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+
+  /* ---------- śnieg + konfetti ---------- */
+  const fx = $('fx'), fc = fx.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  function sizeFx() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    fx.width = W * dpr; fx.height = H * dpr;
+    fc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeFx(); addEventListener('resize', sizeFx);
+
+  const flakes = Array.from({ length: reduce ? 0 : 70 }, () => ({
+    x: Math.random() * 2000, y: Math.random() * 2000,
+    r: 1 + Math.random() * 2.6, v: .3 + Math.random() * .9, p: Math.random() * 6.28
+  }));
+  let confetti = [];
+  const COLORS = ['#e8c36a', '#cf7a63', '#f8efe4', '#b98bb5', '#ffe9a8'];
+  function burst(scale = 1) {
+    const n = Math.round((reduce ? 30 : 170) * scale);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 11;
+      confetti.push({
+        x: W / 2, y: H * .48, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6,
+        w: 6 + Math.random() * 7, h: 3 + Math.random() * 5,
+        rot: Math.random() * 6.28, vr: (Math.random() - .5) * .4,
+        c: COLORS[i % COLORS.length], life: 1
+      });
+    }
+  }
+
+  /* ---------- dźwięk ---------- */
+  let actx = null;
+  function audio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
+  /* ---------- kolęda w tle: „Cicha noc” jak z pozytywki ---------- */
+  const U = .42; // długość ósemki w sekundach
+  const MELODY = [ // [nuta MIDI, ile ósemek]
+    [67,3],[69,1],[67,2],[64,6], [67,3],[69,1],[67,2],[64,6],
+    [74,4],[74,2],[71,6], [72,4],[72,2],[67,6],
+    [69,4],[69,2],[72,3],[71,1],[69,2], [67,3],[69,1],[67,2],[64,6],
+    [69,4],[69,2],[72,3],[71,1],[69,2], [67,3],[69,1],[67,2],[64,6],
+    [74,4],[74,2],[77,3],[74,1],[71,2], [72,6],[76,6],
+    [72,2],[67,2],[64,2],[67,3],[65,1],[62,2], [60,6],[null,6]
+  ];
+  const BASS = [48,48,48,48,55,55,48,48,53,53,48,48,53,53,48,48,55,55,48,48,48,55,48,48]; // po jednym na takt
+  const EV = [];
+  { let t = 0; for (const [m, d] of MELODY) { if (m !== null) EV.push({ t, m: m + 12, d, v: .5 }); t += d; } }
+  BASS.forEach((m, i) => { EV.push({ t: i * 6, m, d: 6, v: .28 }, { t: i * 6 + 2, m: m + 7, d: 4, v: .16 }, { t: i * 6 + 4, m: m + 12, d: 2, v: .16 }); });
+  EV.sort((a, b) => a.t - b.t);
+  const LOOP = BASS.length * 6 * U;
+  const VOL = .3;
+  let mGain = null, mOn = false, mTimer = 0, mStart = 0, mPtr = 0, mWanted = null;
+  function bell(midi, when, dur, vol, out) {
+    const f = 440 * Math.pow(2, (midi - 69) / 12), end = when + Math.max(1.4, dur * U * 1.6);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(vol, when + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, end);
+    g.connect(out || mGain);
+    [[1, 1], [2, .35], [4, .08]].forEach(([mult, a]) => {
+      const o = actx.createOscillator(), og = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f * mult; og.gain.value = a;
+      o.connect(og).connect(g); o.start(when); o.stop(end + .05);
+    });
+  }
+  function sched() {
+    while (mOn) {
+      const e = EV[mPtr], when = mStart + e.t * U;
+      if (when > actx.currentTime + .6) break;
+      bell(e.m, when, e.d, e.v);
+      if (++mPtr >= EV.length) { mPtr = 0; mStart += LOOP; }
+    }
+  }
+  const sndBtn = $('snd');
+  function setMusic(on) {
+    if (on && !audio()) return;
+    mWanted = on;
+    if (on === mOn) return;
+    mOn = on;
+    sndBtn.textContent = on ? '🔊 Muzyka' : '🔇 Muzyka';
+    sndBtn.setAttribute('aria-pressed', on);
+    if (on) {
+      if (!mGain) { mGain = actx.createGain(); mGain.connect(actx.destination); }
+      mGain.gain.cancelScheduledValues(actx.currentTime);
+      mGain.gain.setValueAtTime(VOL, actx.currentTime);
+      mStart = actx.currentTime + .15; mPtr = 0;
+      sched(); mTimer = setInterval(sched, 200);
+    } else {
+      clearInterval(mTimer);
+      mGain.gain.cancelScheduledValues(actx.currentTime);
+      mGain.gain.setTargetAtTime(0, actx.currentTime, .08);
+    }
+  }
+  sndBtn.addEventListener('click', e => { e.stopPropagation(); setMusic(!mOn); });
+  // przeglądarki nie pozwalają grać bez dotknięcia: muzyka rusza przy pierwszym dotknięciu strony
+  const firstTouch = e => {
+    if (e.target.closest && e.target.closest('#snd')) return;
+    removeEventListener('touchend', firstTouch); removeEventListener('click', firstTouch);
+    if (mWanted === null) setMusic(true);
+  };
+  addEventListener('touchend', firstTouch); addEventListener('click', firstTouch);
+  document.addEventListener('visibilitychange', () => {
+    if (!actx) return;
+    if (document.hidden) actx.suspend(); else if (mOn) actx.resume();
+  });
+
+  /* ---------- rozmasuj napięcie ---------- */
+  const kc = $('knots'), kx = kc.getContext('2d');
+  const LINES = 7, PTS = 44;
+  const tn = Array.from({ length: LINES }, () => new Float32Array(PTS).fill(1));
+  const seed = Array.from({ length: LINES }, () => Array.from({ length: PTS }, () => Math.random() * 2 - 1));
+  let kw = 0, kh = 0, relaxed = false, rubbing = false;
+  function sizeKnots() {
+    const r = kc.getBoundingClientRect();
+    if (!r.width) return;
+    kw = r.width; kh = r.height;
+    kc.width = kw * dpr; kc.height = kh * dpr;
+    kx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener('resize', sizeKnots);
+  const lineY = l => kh * (l + 1) / (LINES + 1);
+  function rub(e) {
+    if (relaxed) return;
+    const r = kc.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, R = 46;
+    let sum = 0;
+    for (let l = 0; l < LINES; l++) {
+      const dy = lineY(l) - py;
+      for (let k = 0; k < PTS; k++) {
+        const dx = kw * k / (PTS - 1) - px, d = Math.hypot(dx, dy);
+        if (d < R) tn[l][k] = Math.max(0, tn[l][k] - .16 * (1 - d / R));
+        sum += tn[l][k];
+      }
+    }
+    const pct = Math.round(100 * sum / (LINES * PTS));
+    $('meter').textContent = 'Napięcie: ' + pct + '%';
+    if (pct <= 6) release();
+  }
+  function release() {
+    relaxed = true;
+    tn.forEach(a => a.fill(0));
+    $('meter').textContent = 'Napięcie: 0%';
+    $('knots-text').textContent = 'Od razu lepiej, prawda? Prawdziwy masaż zrobi to samo z Twoimi plecami ✨';
+    burst(.4);
+    if (audio()) {
+      const out = actx.createGain(); out.gain.value = .35; out.connect(actx.destination);
+      [72, 76, 79, 84].forEach((m, i) => bell(m, actx.currentTime + i * .14, 6, .4, out));
+    }
+  }
+  kc.addEventListener('pointerdown', e => { rubbing = true; kc.setPointerCapture && kc.setPointerCapture(e.pointerId); rub(e); });
+  kc.addEventListener('pointermove', e => { if (rubbing || e.pointerType === 'mouse') rub(e); });
+  ['pointerup', 'pointercancel'].forEach(t => kc.addEventListener(t, () => rubbing = false));
+
+  /* ---------- pętla animacji ---------- */
+  let t = 0;
+  function frame() {
+    t++;
+    fc.clearRect(0, 0, W, H);
+    fc.fillStyle = 'rgba(255,255,255,.8)';
+    for (const f of flakes) {
+      f.y += f.v; f.x += Math.sin(t / 60 + f.p) * .35;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+      fc.globalAlpha = .35 + f.r / 5;
+      fc.beginPath(); fc.arc(((f.x % W) + W) % W, f.y % (H + 10), f.r, 0, 6.28); fc.fill();
+    }
+    fc.globalAlpha = 1;
+    confetti = confetti.filter(c => c.life > 0 && c.y < H + 40);
+    for (const c of confetti) {
+      c.vy += .28; c.vx *= .985; c.x += c.vx; c.y += c.vy; c.rot += c.vr; c.life -= .004;
+      fc.save(); fc.translate(c.x, c.y); fc.rotate(c.rot);
+      fc.globalAlpha = Math.min(1, c.life * 2); fc.fillStyle = c.c;
+      fc.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); fc.restore();
+    }
+    fc.globalAlpha = 1;
+
+    if (kw) {
+      kx.clearRect(0, 0, kw, kh);
+      kx.lineWidth = 2.6; kx.lineJoin = 'round'; kx.lineCap = 'round';
+      const shake = reduce ? 0 : 1;
+      for (let l = 0; l < LINES; l++) {
+        const y0 = lineY(l);
+        let mean = 0;
+        kx.beginPath();
+        for (let k = 0; k < PTS; k++) {
+          const x = kw * k / (PTS - 1), a = tn[l][k];
+          mean += a;
+          const tense = seed[l][k] * 11 + shake * Math.sin(t * .5 + k * 1.9 + l) * 2.2;
+          const calm = shake * Math.sin(k * .3 + t * .025 + l * .9) * 4;
+          const y = y0 + a * tense + (1 - a) * calm;
+          k ? kx.lineTo(x, y) : kx.moveTo(x, y);
+        }
+        mean /= PTS;
+        // spięte: ceglaste, rozluźnione: złote
+        const mix = (p, q) => Math.round(q + (p - q) * mean);
+        kx.strokeStyle = `rgb(${mix(207, 232)},${mix(122, 195)},${mix(99, 106)})`;
+        kx.shadowColor = 'rgba(232,195,106,.7)'; kx.shadowBlur = (1 - mean) * 10;
+        kx.stroke();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- otwieranie ---------- */
+  let done = false;
+  function open() {
+    if (done) return; done = true;
+    document.body.classList.add('opening');
+    audio();
+    if (mWanted === null) setMusic(true);
+    burst();
+    setTimeout(() => {
+      document.body.classList.add('opened');
+      scrollTo(0, 0);
+      sizeKnots();
+      setTimeout(burst, 500);
+    }, 1200);
+  }
+  $('start').addEventListener('click', () => {
+    document.body.classList.add('started');
+    if (mWanted === null) setMusic(true);
+    $('open').focus({ preventScroll: true });
+  });
+  $('open').addEventListener('click', open);
+  if (location.hash === '#otwarte') { done = true; document.body.classList.add('started', 'opened'); sizeKnots(); }
+})();
+</script>
+</body>
+</html>
