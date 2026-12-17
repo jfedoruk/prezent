@@ -339,26 +339,109 @@
     return actx;
   }
 
-  /* ---------- kolęda w tle: „Cicha noc” jak z pozytywki ---------- */
-  const U = .42; // długość ósemki w sekundach
-  const MELODY = [ // [nuta MIDI, ile ósemek]
-    [67,3],[69,1],[67,2],[64,6], [67,3],[69,1],[67,2],[64,6],
-    [74,4],[74,2],[71,6], [72,4],[72,2],[67,6],
-    [69,4],[69,2],[72,3],[71,1],[69,2], [67,3],[69,1],[67,2],[64,6],
-    [69,4],[69,2],[72,3],[71,1],[69,2], [67,3],[69,1],[67,2],[64,6],
-    [74,4],[74,2],[77,3],[74,1],[71,2], [72,6],[76,6],
-    [72,2],[67,2],[64,2],[67,3],[65,1],[62,2], [60,6],[null,6]
+  /* ---------- muzyka w tle: „Carol of the Bells” (Szczedryk) na metalowo ---------- */
+  const U = .17; // długość ósemki w sekundach (metrum 6/8)
+  const VOL = .55;
+  const M  = [[67,2],[66,1],[67,1],[64,2]];            // główny motyw
+  const M3 = [[71,2],[69,1],[71,1],[67,2]];            // motyw tercję wyżej
+  const SONG = [ // takt: [melodia, pryma akordu, gitara, perkusja]
+    [M, 40, 'chug', 'hat'], [M, 40, 'chug', 'hat'], [M, 40, 'chug', 'beat'], [M, 40, 'chug', 'beat'],
+    [M, 40, 'chord', 'beat'], [M, 38, 'chord', 'beat'], [M, 36, 'chord', 'beat'], [M, 35, 'chord', 'fill'],
+    [M3, 40, 'chug', 'double'], [M3, 38, 'chug', 'double'], [M3, 36, 'chug', 'double'], [M3, 35, 'chug', 'double'],
+    [[[76,1],[76,1],[76,1],[74,1],[72,2]], 36, 'chord', 'beat'],
+    [[[71,1],[71,1],[71,1],[69,1],[67,2]], 43, 'chord', 'beat'],
+    [[[69,1],[69,1],[69,1],[71,1],[69,2]], 45, 'chord', 'beat'],
+    [[[64,2],[64,1],[64,1],[64,2]], 40, 'chord', 'beat'],
+    [[[59,1],[61,1],[63,1],[64,1],[66,1],[67,1]], 35, 'chug', 'double'],
+    [[[69,1],[71,1],[69,1],[67,1],[66,2]], 35, 'chug', 'fill'],
+    [[[64,12]], 40, 'hold', 'crash'], [[], 40, 'none', 'none']
   ];
-  const BASS = [48,48,48,48,55,55,48,48,53,53,48,48,53,53,48,48,55,55,48,48,48,55,48,48]; // po jednym na takt
   const EV = [];
-  { let t = 0; for (const [m, d] of MELODY) { if (m !== null) EV.push({ t, m: m + 12, d, v: .5 }); t += d; } }
-  BASS.forEach((m, i) => { EV.push({ t: i * 6, m, d: 6, v: .28 }, { t: i * 6 + 2, m: m + 7, d: 4, v: .16 }, { t: i * 6 + 4, m: m + 12, d: 2, v: .16 }); });
+  SONG.forEach(([lead, root, gtr, drums], b) => {
+    const t0 = b * 6;
+    let t = t0;
+    for (const [m, d] of lead) { EV.push({ t, k: 'lead', m: m + 12, d }); t += d; }
+    if (gtr === 'chug') for (let i = 0; i < 6; i++) EV.push({ t: t0 + i, k: 'chug', m: root, v: i % 3 ? .7 : 1 });
+    if (gtr === 'chord') { EV.push({ t: t0, k: 'chord', m: root, d: 3 }, { t: t0 + 3, k: 'chord', m: root, d: 2 }, { t: t0 + 5, k: 'chug', m: root, v: .8 }); }
+    if (gtr === 'hold') EV.push({ t: t0, k: 'chord', m: root, d: 10 });
+    if (drums === 'hat') for (let i = 0; i < 6; i++) EV.push({ t: t0 + i, k: 'hat' });
+    if (drums === 'beat' || drums === 'double' || drums === 'fill') {
+      for (let i = 0; i < 6; i++) EV.push({ t: t0 + i, k: 'hat' });
+      const kicks = drums === 'double' ? [0, 1, 2, 3, 4, 5] : drums === 'fill' ? [0, 2] : [0, 2, 5];
+      kicks.forEach(i => EV.push({ t: t0 + i, k: 'kick' }));
+      (drums === 'fill' ? [3, 4, 4.5, 5, 5.5] : [3]).forEach(i => EV.push({ t: t0 + i, k: 'snare' }));
+    }
+    if (drums === 'crash') EV.push({ t: t0, k: 'crash' }, { t: t0, k: 'kick' });
+  });
   EV.sort((a, b) => a.t - b.t);
-  const LOOP = BASS.length * 6 * U;
-  const VOL = .3;
-  let mGain = null, mOn = false, mTimer = 0, mStart = 0, mPtr = 0, mWanted = null;
-  function bell(midi, when, dur, vol, out) {
-    const f = 440 * Math.pow(2, (midi - 69) / 12), end = when + Math.max(1.4, dur * U * 1.6);
+  const LOOP = SONG.length * 6 * U;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  let mGain = null, rBus = null, lBus = null, noise = null, mOn = false, mTimer = 0, mStart = 0, mPtr = 0, mWanted = null;
+  function fuzz(k) { // przester
+    const ws = actx.createWaveShaper(), c = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) c[i] = Math.tanh(k * (i / 511.5 - 1));
+    ws.curve = c; ws.oversample = '2x';
+    return ws;
+  }
+  function rig() {
+    mGain = actx.createGain();
+    const comp = actx.createDynamicsCompressor();
+    mGain.connect(comp).connect(actx.destination);
+    const amp = (drive, cutoff, level) => {
+      const bus = actx.createGain(), lp = actx.createBiquadFilter(), out = actx.createGain();
+      lp.type = 'lowpass'; lp.frequency.value = cutoff; out.gain.value = level;
+      bus.connect(fuzz(drive)).connect(lp).connect(out).connect(mGain);
+      return bus;
+    };
+    rBus = amp(9, 3400, .42);
+    lBus = amp(5, 5200, .3);
+    const len = Math.floor(actx.sampleRate * 1.5);
+    noise = actx.createBuffer(1, len, actx.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function tone(bus, freqs, when, dur, vol, muted, vib) {
+    const g = actx.createGain(), end = when + (muted ? .13 : dur);
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(vol, when + .006);
+    if (muted) g.gain.exponentialRampToValueAtTime(.001, end);
+    else { g.gain.setValueAtTime(vol, Math.max(when + .01, end - .04)); g.gain.linearRampToValueAtTime(0, end); }
+    g.connect(bus);
+    freqs.forEach((f, i) => [-6, 6].forEach(det => {
+      const o = actx.createOscillator();
+      o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det;
+      if (vib && dur > .3) {
+        const l = actx.createOscillator(), lg = actx.createGain();
+        l.frequency.value = 5.5; lg.gain.value = 14;
+        l.connect(lg).connect(o.detune); l.start(when); l.stop(end + .02);
+      }
+      o.connect(g); o.start(when); o.stop(end + .02);
+    }));
+  }
+  function hit(when, type, freq, dur, vol) { // szum przez filtr: werbel, hi-hat, talerz
+    const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    s.buffer = noise; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, when); g.gain.exponentialRampToValueAtTime(.001, when + dur);
+    s.connect(f).connect(g).connect(mGain);
+    s.start(when, Math.random() * .2); s.stop(when + dur + .02);
+  }
+  function thump(when, f0, f1, dur, vol) { // stopa i „ciało” werbla
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + dur * .7);
+    g.gain.setValueAtTime(vol, when); g.gain.exponentialRampToValueAtTime(.001, when + dur);
+    o.connect(g).connect(mGain); o.start(when); o.stop(when + dur + .02);
+  }
+  function play(e, when) {
+    if (e.k === 'lead') tone(lBus, [hz(e.m)], when, e.d * U * .95, .5, false, true);
+    else if (e.k === 'chug') tone(rBus, [hz(e.m), hz(e.m + 7)], when, U, .5 * e.v, true);
+    else if (e.k === 'chord') tone(rBus, [hz(e.m), hz(e.m + 7), hz(e.m + 12)], when, e.d * U * .95, .4, false);
+    else if (e.k === 'kick') { thump(when, 170, 45, .16, .95); hit(when, 'highpass', 3000, .02, .25); }
+    else if (e.k === 'snare') { hit(when, 'bandpass', 1900, .16, .7); thump(when, 240, 170, .09, .4); }
+    else if (e.k === 'hat') hit(when, 'highpass', 7500, .045, .16);
+    else if (e.k === 'crash') hit(when, 'highpass', 4500, 1.4, .45);
+  }
+  function bell(midi, when, dur, vol, out) { // dzwoneczek na koniec zabawy z napięciem
+    const f = hz(midi), end = when + 1.6;
     const g = actx.createGain();
     g.gain.setValueAtTime(0, when);
     g.gain.linearRampToValueAtTime(vol, when + .012);
@@ -374,7 +457,7 @@
     while (mOn) {
       const e = EV[mPtr], when = mStart + e.t * U;
       if (when > actx.currentTime + .6) break;
-      bell(e.m, when, e.d, e.v);
+      play(e, when);
       if (++mPtr >= EV.length) { mPtr = 0; mStart += LOOP; }
     }
   }
@@ -387,7 +470,7 @@
     sndBtn.textContent = on ? '🔊 Muzyka' : '🔇 Muzyka';
     sndBtn.setAttribute('aria-pressed', on);
     if (on) {
-      if (!mGain) { mGain = actx.createGain(); mGain.connect(actx.destination); }
+      if (!mGain) rig();
       mGain.gain.cancelScheduledValues(actx.currentTime);
       mGain.gain.setValueAtTime(VOL, actx.currentTime);
       mStart = actx.currentTime + .15; mPtr = 0;
